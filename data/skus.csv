@@ -1,0 +1,25 @@
+line_id,sku,family,retailer,planner,unit_cost_inr,unit_price_inr
+L01,Bulk 24-pack,Bulk pack,Retailer A,P1,180,243
+L02,Bulk 48-pack,Bulk pack,Retailer A,P1,180,243
+L03,Variety 12-mix,Variety pack,Retailer A,P1,240,324
+L04,Variety 6-mix,Variety pack,Retailer A,P1,240,324
+L05,Promo bundle,Promotional pack,Retailer A,P2,150,202
+L06,Promo gift pack,Promotional pack,Retailer A,P2,150,202
+L07,Bulk 24-pack,Bulk pack,Retailer B,P2,180,243
+L08,Bulk 48-pack,Bulk pack,Retailer B,P2,180,243
+L09,Variety 12-mix,Variety pack,Retailer B,P3,240,324
+L10,Variety 6-mix,Variety pack,Retailer B,P3,240,324
+L11,Promo bundle,Promotional pack,Retailer B,P3,150,202
+L12,Promo gift pack,Promotional pack,Retailer B,P3,150,202
+L13,Bulk 24-pack,Bulk pack,Retailer C,P4,180,243
+L14,Bulk 48-pack,Bulk pack,Retailer C,P4,180,243
+L15,Variety 12-mix,Variety pack,Retailer C,P4,240,324
+L16,Variety 6-mix,Variety pack,Retailer C,P4,240,324
+L17,Promo bundle,Promotional pack,Retailer C,P5,150,202
+L18,Promo gift pack,Promotional pack,Retailer C,P5,150,202
+L19,Bulk 24-pack,Bulk pack,Retailer D,P5,180,243
+L20,Bulk 48-pack,Bulk pack,Retailer D,P5,180,243
+L21,Variety 12-mix,Variety pack,Retailer D,P6,240,324
+L22,Variety 6-mix,Variety pack,Retailer D,P6,240,324
+L23,Promo bundle,Promotional pack,Retailer D,P6,150,202
+L24,Promo gift pack,Promotional pack,Retailer D,P6,150,202

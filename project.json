@@ -1,23 +1,30 @@
 {
-  "track": "REPLACE: product or data",
-  "teardown": "phone",
+  "track": "data",
+  "teardown": "none: consulting client, no consumer app",
   "dataSource": {
-    "kind": "REPLACE: live, api, kaggle or synthetic",
-    "urls": [],
-    "why": ""
+    "kind": "synthetic",
+    "urls": [
+      "https://www.thorogood.com/app/uploads/2019/07/TGCAS0002-CPG-Streamlining-a-Complex-Supply-Chain-with-Anaplan-and-Microsoft-Azure.pdf"
+    ],
+    "why": "Synthetic: planner-by-product forecasts and actuals live inside clients' private planning models (e.g. Anaplan), and no allowed public source (openFDA, ClinicalTrials.gov, RESEARCH.md links) publishes forecast-vs-actual data."
   },
-  "title": "REPLACE: the outcome, not the tool",
-  "summary": "REPLACE: 2–3 sentences: the problem, what was built, the headline result",
-  "pitch": "REPLACE: one or two lines for the LinkedIn message, 40 words max",
-  "headlineMetric": "REPLACE: the one number, e.g. median refund wait 3.1 → 1.4 days",
+  "title": "Promotional pack forecasts run 14% high: a monthly accuracy review for a CPG planning client",
+  "summary": "Thorogood's CPG planning case measures success as connected, transparent planning, not forecast accuracy. I built a forecast-vs-actual review on synthetic data shaped to that case: SQL and Python grade MAPE and bias by product family, line, horizon and planner code. Promotional packs miss by 16.2% (bulk 4.7%), the worst line runs +33.1% high, and removing the learned bias cuts promotional MAPE to 9.8%.",
+  "pitch": "I graded forecast accuracy for a synthetic CPG planning client shaped to your Anaplan case: promotional packs miss by 16.2% against 4.7% for bulk, and a simple bias correction brings them to 9.8%.",
+  "headlineMetric": "Promotional pack MAPE 16.2% (bulk 4.7%); worst line bias +33.1%, ₹5.6 lakh of excess stock in 6 months",
   "skills": [
     "SQL",
-    "Python"
+    "Python",
+    "pandas",
+    "scikit-learn",
+    "Tableau",
+    "Forecast accuracy (MAPE, bias)",
+    "Business analysis"
   ],
   "intro": {
-    "problem": "REPLACE: what is broken today, one sentence",
-    "evidence": "REPLACE: the public evidence, one sentence",
-    "solution": "REPLACE: what this prototype does, one sentence",
-    "tryFirst": "REPLACE: the first thing to click or change"
+    "problem": "The client plans orders on forecasts, but nobody reports how far off those forecasts usually are.",
+    "evidence": "Thorogood's Anaplan case study for a consumer goods client measures success as connected, transparent planning, not forecast accuracy.",
+    "solution": "A monthly review that grades every forecast line against actual sales and puts the three most biased lines, and the stock they cost, in front of finance.",
+    "tryFirst": "Tap \"Show the three most biased lines\", then compare with \"Today's report\"."
   }
 }

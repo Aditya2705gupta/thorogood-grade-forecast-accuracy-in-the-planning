@@ -1,0 +1,10 @@
+family,horizon,learned_bias_pct,test_bias_pct,baseline_mae_pct,model_mae_pct,test_mape_pct,corrected_mape_pct
+Bulk pack,1,1.1,-1.0,4.7,4.8,4.7,4.7
+Bulk pack,2,1.3,2.4,8.1,7.9,8.1,7.8
+Bulk pack,3,4.2,-2.0,9.3,10.1,9.3,9.7
+Promotional pack,1,12.2,14.3,16.2,11.0,16.2,9.8
+Promotional pack,2,16.8,18.9,19.7,10.9,19.7,9.3
+Promotional pack,3,25.9,23.4,25.4,15.0,25.4,11.9
+Variety pack,1,-6.2,-2.6,10.2,11.2,10.2,11.9
+Variety pack,2,-3.6,-1.5,13.6,14.8,13.6,15.3
+Variety pack,3,-6.6,-6.3,13.6,12.8,13.6,13.8

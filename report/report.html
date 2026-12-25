@@ -2,28 +2,103 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Grade forecast accuracy in the planning models Thorogood implements, by planner and product</title>
+  <title>Promotional pack forecasts run 14% high: a monthly accuracy review for a CPG planning client</title>
   <style>
     @page { margin: 18mm; }
     body { font: 11pt/1.5 Georgia, serif; color: #222; max-width: 680px; margin: 0 auto; }
-    h1 { font-size: 22pt; margin: 0 0 4px; }
-    h2 { font: 600 13pt Helvetica, Arial, sans-serif; margin: 24px 0 6px; }
+    h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 6px; }
+    h2 { font: 600 13pt Helvetica, Arial, sans-serif; margin: 22px 0 6px; }
+    .page { break-before: page; }
     .sub, .note { font: 9pt Helvetica, Arial, sans-serif; color: #666; }
-    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; }
+    .big { display: flex; gap: 28px; margin: 14px 0; font-family: Helvetica, Arial, sans-serif; }
+    .big div b { display: block; font-size: 22pt; font-weight: 400; }
+    .big div span { font-size: 9pt; color: #555; }
+    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; margin: 8px 0; }
     th, td { border-bottom: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     img { max-width: 100%; }
+    ol, ul { padding-left: 20px; }
   </style>
 </head>
 <body>
-  <h1>Grade forecast accuracy in the planning models Thorogood implements, by planner and product</h1>
-  <p class="sub">An independent project on Thorogood by Aditya Gupta, NSUT. Synthetic data.</p>
-  <h2>Problem</h2><p>REPLACE: problem and public evidence.</p>
-  <h2>The customer</h2><p>REPLACE: who feels it, where in their journey, real quotes.</p>
-  <h2>Product thinking</h2><p>REPLACE: why this first, success and guardrail metrics, smallest version, trade-off.</p>
-  <h2>Approach</h2><p>REPLACE: data, SQL, model, prototype.</p>
-  <h2>Findings</h2><p>REPLACE: numbers from the code, with a table or chart.</p>
-  <h2>Recommendation</h2><p>REPLACE: what to change, who owns it, expected impact, how to test it.</p>
-  <h2>How I used AI</h2><p>REPLACE: what Claude generated, what was checked by hand, one correction.</p>
-  <p class="note">Not affiliated with or endorsed by Thorogood.</p>
+  <h1>Promotional pack forecasts run 14% high: a monthly accuracy review for a CPG planning client</h1>
+  <p class="sub">An independent project on Thorogood by Aditya Gupta, B.Tech, NSUT. Synthetic data shaped to public facts; the numbers are illustrative, not a real client's.</p>
+
+  <div class="big">
+    <div><b>16.2%</b><span>promotional pack MAPE<br>(bulk packs 4.7%)</span></div>
+    <div><b>+33.1%</b><span>bias on the worst line,<br>₹5.6 lakh of extra stock</span></div>
+    <div><b>16.2% → 9.8%</b><span>promotional MAPE after<br>removing the learned bias</span></div>
+  </div>
+
+  <h2>The question</h2>
+  <p>Which product family's forecasts are least accurate, which forecast lines are most biased, and what does that bias cost in stock?</p>
+  <p>Thorogood builds planning models on Anaplan, with Power BI for reporting. In its public case study for a consumer goods client, which packs products into bulk, variety and promotional packs for major national retailers, the result is a connected process: sales, finance and manufacturing share one model with real-time read/write access and a visible history of changes, and finance can assess the financial viability of each order (<a href="https://www.thorogood.com/app/uploads/2019/07/TGCAS0002-CPG-Streamlining-a-Complex-Supply-Chain-with-Anaplan-and-Microsoft-Azure.pdf">TGCAS0002</a>; <a href="https://www.thorogood.com/webcasts/powerful-cloud-pairings-anaplan-power-bi/">Anaplan + Power BI webcast</a>). The case does not report whether the forecasts got more accurate. That is the outcome a planning tool exists for.</p>
+
+  <h2>Who needs the answer</h2>
+  <ul>
+    <li><b>The client's finance manager</b>, who approves orders on the forecast. They see the forecast, but not how far off it usually runs.</li>
+    <li><b>Thorogood's planning consultant</b>, who decides where to add a review step or a correction in the model.</li>
+  </ul>
+
+  <h2>Data</h2>
+  <p>Synthetic, generated with a fixed seed by <code>generate_dataset.py</code>. Only the shape comes from the case study: three pack families, national retailers, one shared planning process. 24 forecast lines (6 SKUs × 4 synthetic retailers), six planner codes (P1 to P6, no names), forecasts made 1, 2 and 3 months ahead for December 2025 to November 2026: 864 forecasts against 360 monthly actuals. Error sizes, costs and prices are my assumptions. I planted three patterns for the analysis to find: promotional packs run high and get worse further ahead, variety packs are noisy, and one planner code pushes promotional forecasts up.</p>
+
+  <div class="page"></div>
+  <h2>Method</h2>
+  <ol>
+    <li><b>SQL on Postgres (Neon), 9 named queries.</b> Join forecasts to actuals by line and target month; percentage error = (forecast − actual) / actual. MAPE is the average size of the miss, bias the average signed error (+ = too high). Months with zero actual units are left out with <code>NULLIF</code>. Window functions: <code>RANK</code> for the most biased lines, <code>LAG</code> for month-on-month change, a running <code>SUM</code> for the worst line's excess stock.</li>
+    <li><b>Python check.</b> A test recomputes family MAPE and bias in pandas and asserts they match the SQL to 0.05 points.</li>
+    <li><b>ML check: is the bias systematic?</b> A linear regression predicts each forecast's signed error from family × horizon and planner × family. It is trained on the first 6 months and graded on the last 6, so it never sees the months it is graded on. Baseline: predict 0% error. If the model beats the baseline, the bias repeats, and subtracting it should improve accuracy.</li>
+    <li><b>Money.</b> Excess stock = units forecast above actual × unit cost, assuming production follows the 1-month forecast.</li>
+  </ol>
+
+  <h2>Findings</h2>
+  <table>
+    <tr><th>Family (last 6 cycles, 1 month ahead)</th><th class="n">Forecasts</th><th class="n">MAPE</th><th class="n">Bias</th></tr>
+    <tr><td>Promotional pack</td><td class="n">48</td><td class="n">16.2%</td><td class="n">+14.3%</td></tr>
+    <tr><td>Variety pack</td><td class="n">48</td><td class="n">10.2%</td><td class="n">−2.6%</td></tr>
+    <tr><td>Bulk pack</td><td class="n">48</td><td class="n">4.7%</td><td class="n">−1.0%</td></tr>
+  </table>
+  <ol>
+    <li><b>Promotional packs miss most, and in one direction.</b> MAPE 16.2% with a +14.3% bias: nearly all of the error is over-forecasting. Bulk packs miss by 4.7% with almost no bias.</li>
+    <li><b>The miss grows with horizon for promotions only.</b> Promotional MAPE goes 16.2% → 19.7% → 25.4% at 1, 2 and 3 months ahead.</li>
+    <li><b>The three most biased lines are all promotional.</b> Promo bundle at Retailer C is worst: +33.1% bias, high in every one of the 6 months, ₹5.6 lakh of stock built above what sold. Next are Promo gift pack at Retailer B and at Retailer C, both +19.2%.</li>
+    <li><b>One planner code stands out on promotions.</b> P5's promotional lines run +26.1% against +7.4% to +12.3% for the other three planner codes with promotional lines. That is a reason to look at P5's overrides, not a ranking of people.</li>
+  </ol>
+  <img src="heatmap.png" alt="Heatmap of forecast error for the eight promotional pack lines, June to November 2026. Most cells are red (too high); Promo bundle at Retailer C runs 24% to 48% high from July.">
+
+  <div class="page"></div>
+  <img src="horizon.png" alt="Bar chart of MAPE by family and months ahead. Promotional packs rise from 16.2% to 25.4%; bulk from 4.7% to 9.3%; variety from 10.2% to 13.6%.">
+  <h2>The model check: correct promotions, leave the rest</h2>
+  <table>
+    <tr><th>Family, 1 month ahead</th><th class="n">Bias learned</th><th class="n">Model error vs baseline</th><th class="n">MAPE now</th><th class="n">MAPE corrected</th></tr>
+    <tr><td>Promotional pack</td><td class="n">+12.2%</td><td class="n">11.0 vs 16.2</td><td class="n">16.2%</td><td class="n">9.8%</td></tr>
+    <tr><td>Variety pack</td><td class="n">−6.2%</td><td class="n">11.2 vs 10.2</td><td class="n">10.2%</td><td class="n">11.9%</td></tr>
+    <tr><td>Bulk pack</td><td class="n">+1.1%</td><td class="n">4.8 vs 4.7</td><td class="n">4.7%</td><td class="n">4.7%</td></tr>
+  </table>
+  <p>For promotional packs the learned bias holds up on months the model never saw, and removing it cuts MAPE from 16.2% to 9.8% (19.7% → 9.3% at 2 months, 25.4% → 11.9% at 3 months). For variety packs the "bias" learned in the first half did not repeat, and correcting it makes things worse (10.2% → 11.9%). That is noise, so the right call is to leave it alone. The check is useful because it says no as well as yes.</p>
+
+  <h2>Recommendation</h2>
+  <ol>
+    <li><b>Add a monthly accuracy review to the planning model, starting with promotional packs.</b> Owner: Thorogood's planning consultant, with the client's FP&amp;A lead. It is a forecast-vs-actual module in Anaplan and one Power BI page: the heatmap and the three most biased lines, with a one-line note for the finance review. Expected impact in this sample: the ₹5.6 lakh line gets caught in month 2, not month 6.</li>
+    <li><b>Trial a bias correction on promotional forecasts in shadow mode.</b> Owner: the planning consultant. For three cycles, keep the planner's forecast as the plan and log a corrected forecast next to it. Adopt it if the corrected MAPE beats the plan in at least two of the three months. In this sample it would have cut promotional MAPE from 16.2% to 9.8%.</li>
+    <li><b>Review overrides on the most biased planner code's promotional lines.</b> Owner: the client's sales planning lead. Ask what uplift assumption sits behind the override. Report at team level; v1 does not rank individuals.</li>
+  </ol>
+
+  <h2>Product thinking</h2>
+  <p><b>Why this first:</b> a planning tool is worth what its forecasts are worth, and accuracy by family and line is the view that changes behaviour: where to add review, where to trust the model. <b>Success metric:</b> MAPE by product family, tracked monthly. <b>Guardrail:</b> accuracy is reported at team level and by planner code, never as an individual league table. <b>Smallest version:</b> one product family, the last 6 cycles. <b>Trade-off:</b> SKU × retailer × week would be more actionable but noisy on small volumes, so v1 stops at line × month and family.</p>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li>Synthetic data: the patterns were planted, so finding them shows the method works, not that a real client has them.</li>
+    <li>Excess stock assumes production follows the 1-month forecast exactly; real plans have safety stock and minimum batches.</li>
+    <li>MAPE overweights small-volume months; the SQL also reports WAPE (16.6% for promotional packs), which agrees here.</li>
+    <li>The model is a linear bias model on 6 training months; with real data it needs more history and a check per retailer.</li>
+    <li>No client-side reviews of Thorogood's work were public, so the customer view is built from the case study's own words.</li>
+  </ul>
+
+  <h2>How I used AI</h2>
+  <p>Claude wrote the first drafts of the generator, SQL, model and prototype, and the wording of the one-line review note; every number in it is filled in from the data. I checked the SQL against pandas with a test, read the model's per-family results by hand, and corrected one mistake: the first data run gave the planner override to a planner code with no promotional lines, so the planted pattern never appeared. I moved it and re-ran everything.</p>
+  <p class="note">Not affiliated with or endorsed by Thorogood. Code and data: sql/queries.sql, model/bias_check.py, data/*.csv.</p>
 </body>
 </html>
